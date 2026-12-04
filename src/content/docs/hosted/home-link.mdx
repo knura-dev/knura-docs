@@ -36,10 +36,6 @@ Everything lives in one folder, `~/knura-link`:
     └── knurgn-secrets.properties  you write this: the webhook id
 ```
 
-:::tip[Test or live?]
-Use the dashboard you'll tap with. A live account at **app.knura.io** pairs with `link.app.knura.io`. A test account at **test.knura.io** pairs with `link.test.knura.io`. The pairing code holds the address, so you never type it, but a code from one only works with tags on that same one. To move a home link between them, pair again in a new `home` folder.
-:::
-
 ## 1. Install knura-link
 
 Download the newest `knura-link-<version>.zip` from the [Knura releases page](https://github.com/knura-dev/knura/releases) (it was `knura-link-0.6.1.zip` when this page was written). Your browser saves it in `~/Downloads`. Then, in a terminal, set `V` to the version you downloaded and run the rest as it is:
@@ -62,7 +58,7 @@ Unzip it in `~/knura-link`, not in `~/Downloads` or inside a copy of the Knura s
 
 ## 2. Get a pairing code
 
-Sign in at [app.knura.io](https://app.knura.io/app#connections) (or test.knura.io for a test account) and open **Connections**. Under **Home links**, type a **Name** for the computer (letters, digits, `-` or `_`, like `fedora`) and press **Get a pairing code**. Press **Copy**, and leave the code on screen until step 3 works.
+Sign in at [app.knura.io](https://app.knura.io/app#connections) and open **Connections**. Under **Home links**, type a **Name** for the computer (letters, digits, `-` or `_`, like `fedora`) and press **Get a pairing code**. Press **Copy**, and leave the code on screen until step 3 works.
 
 :::caution
 The code is shown only once and holds the home link's login. Don't share it or paste it anywhere else.
@@ -285,7 +281,6 @@ systemctl --user restart knura-link
 | `delivered`, but nothing happens in Home Assistant | Home Assistant answers 200 even for an unknown webhook id. Check the id in the automation matches the one in `knurgn-secrets.properties`, and that the UID in the automation is the tag's UID, not its name. |
 | The dashboard shows the home link as **Offline** | Check `journalctl --user -u knura-link`. Is the computer on and online? |
 | `the hosted account refused this home link (HTTP 403)` | It was removed on the dashboard, or the plan changed. Add it again, delete `link.properties` and `link-secrets.properties`, and run `knura-link pair`. |
-| The pairing code doesn't work, or taps never arrive | The code and the tags must come from the same dashboard: app.knura.io (live) or test.knura.io (test). Check the `Paired with` line names the one you tap with. |
 | **living-room** isn't listed on the tag page | knura-link isn't connected, or `dashboard.connectors` leaves it out. |
 
 ## Next
