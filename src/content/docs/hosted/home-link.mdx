@@ -6,7 +6,7 @@ description: Run Home Assistant, Matter and webhook actions at home from a hoste
 import { Steps } from '@astrojs/starlight/components';
 import HomeLinkGuide from '../../../components/HomeLinkGuide.astro';
 
-A **home link** lets taps checked by your hosted account run things at home, like a Home Assistant automation. It's a small program, `knura-link`, on a computer at home. It dials out to your account, so you don't open any ports. This takes about 15 minutes.
+A **home link** lets taps checked by your hosted account run things at home, like a Home Assistant automation. It's a small program, `knura-link`, on a computer at home. It dials out to your account, so you don't open any ports. This takes about 20 minutes.
 
 ```
 tag ──▶ phone ──▶ app.knura.io checks the tap ──▶ knura-link at home ──▶ Home Assistant
@@ -17,26 +17,48 @@ tag ──▶ phone ──▶ app.knura.io checks the tap ──▶ knura-link a
 ## Before you start
 
 - **A Home or Pro plan.** Home links come with paid plans: 3 on Home, 5 on Pro.
-- **A computer that stays on**, on your home network, with Java 21 (`java -version`): a Fedora box, a Raspberry Pi 4 or 5, a NAS.
+- **A computer that stays on**, on the same home network as Home Assistant: a Fedora box, a Raspberry Pi 4 or 5, a NAS. It needs Java 21. Check with `java -version`; on Fedora, `sudo dnf install java-21-openjdk` adds it.
 - **A tag on your account.** Tapping it shows **Tap verified** on your phone.
-- **A Home Assistant automation with a webhook trigger.** [Home Assistant](/actions/home-assistant) shows how to make one.
+- **Home Assistant's address**, the one you type in your browser to open it, like `http://192.168.1.112:8123` or `http://192.168.1.112`.
 
-The examples use a computer called `fedora`, a Home Assistant connection called `living-room` and a tag called Front door.
+The examples use a computer called `fedora`, a Home Assistant connection called `living-room` and a tag called Desk. Swap in your own names.
+
+Everything lives in one folder, `~/knura-link`:
+
+```
+~/knura-link/
+├── knura-link-0.6.1/      the program, from the zip
+├── current ──▶ knura-link-0.6.1
+└── home/                  your settings: run every knura-link command here
+    ├── link.properties            written by knura-link pair
+    ├── link-secrets.properties    written by knura-link pair
+    ├── knurgn.properties          you write this: where Home Assistant is
+    └── knurgn-secrets.properties  you write this: the webhook id
+```
 
 ## 1. Install knura-link
 
-Download `knura-link-0.5.0-alpha.zip` from the [Knura releases page](https://github.com/knura-dev/knura/releases), then:
+Download the newest `knura-link-<version>.zip` from the [Knura releases page](https://github.com/knura-dev/knura/releases) (it was `knura-link-0.6.1.zip` when this page was written). Your browser saves it in `~/Downloads`. Then, in a terminal, set `V` to the version you downloaded and run the rest as it is:
 
 ```sh
-cd ~/knura
-unzip -q ~/Downloads/knura-link-0.5.0-alpha.zip
-echo 'export PATH="$HOME/knura/knura-link-0.5.0-alpha/bin:$PATH"' >> ~/.bashrc
+V=0.6.1
+mkdir -p ~/knura-link && cd ~/knura-link
+unzip -q ~/Downloads/knura-link-$V.zip
+ln -sfn knura-link-$V current
+echo 'export PATH="$HOME/knura-link/current/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
+command -v knura-link
 ```
+
+The last line should print `/home/<you>/knura-link/current/bin/knura-link`. If it prints nothing, or later you see `knura-link: command not found`, the PATH line points at a folder that isn't there. Check that `ls ~/knura-link/current/bin` lists `knura-link`.
+
+:::note
+Unzip it in `~/knura-link`, not in `~/Downloads` or inside a copy of the Knura source code. The PATH line and the service in step 9 both look for it there.
+:::
 
 ## 2. Get a pairing code
 
-Sign in at [app.knura.io](https://app.knura.io/app#connections) and open **Connections**. Under **Home links**, type a **Name** for the computer (letters, digits, `-` or `_`, like `fedora`) and press **Get a pairing code**. Press **Copy**, and leave the code on screen until step 3 is done.
+Sign in at [app.knura.io](https://app.knura.io/app#connections) and open **Connections**. Under **Home links**, type a **Name** for the computer (letters, digits, `-` or `_`, like `fedora`) and press **Get a pairing code**. Press **Copy**, and leave the code on screen until step 3 works.
 
 :::caution
 The code is shown only once and holds the home link's login. Don't share it or paste it anywhere else.
@@ -44,39 +66,138 @@ The code is shown only once and holds the home link's login. Don't share it or p
 
 ## 3. Pair the computer
 
+Make the settings folder, go into it, and pair:
+
 ```sh
-mkdir -p ~/knura/home-link && cd ~/knura/home-link
+mkdir -p ~/knura-link/home && cd ~/knura-link/home
 knura-link pair
 ```
 
-Paste the code when asked and press Enter. Nothing shows while you paste. It answers `Paired with link.app.knura.io` and writes `link.properties` and `link-secrets.properties`, readable by you only. Then press **Done** on the dashboard.
+Paste the code when asked and press Enter. Nothing shows while you paste. It should answer:
 
-## 4. Tell it about Home Assistant
+```
+Paired with link.app.knura.io (account k7mq2xw9pd).
+Next, write your tag rules in /home/knura/knura-link/home/knurgn.properties (see docs/home-link.md), then run knura-link.
+```
 
-In the same folder, create `knurgn.properties`. `living-room` is your name for this connection, the one you'll pick on the dashboard. Use Home Assistant's IP address and the port you use in your browser:
+(You don't need tag rules. Steps 4 to 6 cover everything that file needs.)
 
-```properties title="knurgn.properties"
+Check that it saved its two files:
+
+```sh
+ls ~/knura-link/home
+```
+
+You should see `link.properties` and `link-secrets.properties`. Only then press **Done** on the dashboard.
+
+:::caution[Pairing has to work before you go on]
+If `knura-link pair` prints an error instead of `Paired with`, nothing was saved, and every later step fails with `link.properties not found`. Run `knura-link pair` again and paste the code again. If you already closed the code, remove the home link on the dashboard and get a new code.
+:::
+
+## 4. Tell it where Home Assistant is
+
+Still in `~/knura-link/home`, find the right address. Use the one you type in your browser to open Home Assistant, and check that this computer can reach it:
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' http://192.168.1.112:8123/api/
+```
+
+A number such as `401` or `200` means the address is right. `Failed to connect` or `Connection refused` means the address or port is wrong. Newer Home Assistant installs often answer on plain `http://192.168.1.112` (port 80) instead of `:8123`, so try without `:8123`:
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' http://192.168.1.112/api/
+```
+
+Write the address that worked into `knurgn.properties`:
+
+```sh
+cat > knurgn.properties <<'EOF'
 homeassistant.living-room.url=http://192.168.1.112:8123
 secrets.file=knurgn-secrets.properties
+EOF
 ```
 
-No webhook id yet? Make a random one, and paste the same id into your automation's `webhook_id`. It must be at least 32 characters:
+The whole file is these two lines:
+
+- `homeassistant.living-room.url` is Home Assistant's own address. `living-room` is your name for this connection, the one you'll pick on the dashboard. Write only the address, with no `/api/webhook/...` after it. Use the IP address, not `homeassistant.local`, unless the address starts with `https://`.
+- `secrets.file` tells it where the webhook id is kept. Leave it as it is.
+
+Keep one `url` line per connection. If the file has two, the last one wins without a warning, so check it with `cat knurgn.properties`. Don't add tag lines here: you choose what each tag does on the dashboard in step 7. More settings: [knurgn.properties](/reference/knurgn-properties).
+
+## 5. Make the webhook id
+
+The webhook id is the password Home Assistant checks before it runs the automation. You make it yourself: any random text of 32 to 128 letters and digits. This makes one, saves it, and prints it so you can copy it for step 6:
 
 ```sh
-openssl rand -hex 24
+WEBHOOK_ID=$(openssl rand -hex 24)
+(umask 077; echo "living-room=$WEBHOOK_ID" > knurgn-secrets.properties)
+cat knurgn-secrets.properties
 ```
 
-Then save the webhook id, after the connection name and `=`:
+`knurgn-secrets.properties` now holds one line: the connection name from step 4, `=`, and the id:
 
-```sh
-(umask 077; echo 'living-room=PASTE_YOUR_WEBHOOK_ID_HERE' >> knurgn-secrets.properties)
+```properties title="knurgn-secrets.properties"
+living-room=9d41c0e7b25a6f83d1e4c7a90b2f5e68c3a1d7f4e9b06c52
 ```
 
-No tag rules are needed: you choose what each tag does on the dashboard. A tag with no rule sends its UID as `knot`, so in Home Assistant match on `trigger.json.data.uid`, or show `trigger.json.data.name`. More settings: [link.properties](/reference/link-properties) and [knurgn.properties](/reference/knurgn-properties).
+The name on the left has to match the middle of `homeassistant.living-room.url`. `umask 077` makes the file readable by you only.
 
-## 5. Start it
+:::note
+That id is an example. Use the one your computer printed, and never post yours anywhere.
+:::
+
+## 6. Add the Home Assistant automation
+
+Find the tag's **UID** on the dashboard: open **Tags**. The UID is the 14-character code next to the name, like `04356B02936980`. Home Assistant matches on the UID, not the name, because you can rename a tag at any time.
+
+In Home Assistant:
+
+<Steps>
+
+1. Open **Settings → Automations & scenes**, press **Create automation**, then **Create new automation**.
+
+2. Open the **⋮** menu at the top right and choose **Edit in YAML**.
+
+3. Replace everything in the editor with this:
+
+   ```yaml
+   alias: Knura desk tap
+   description: Shows a notification when the desk tag is tapped (sent by Knura)
+   mode: single
+   triggers:
+     - trigger: webhook
+       webhook_id: PASTE_YOUR_WEBHOOK_ID_HERE
+       allowed_methods:
+         - POST
+       local_only: true
+   conditions:
+     - condition: template
+       value_template: >
+         {{ trigger.json.data.uid == 'PASTE_YOUR_TAG_UID_HERE'
+            and (now() - as_datetime(trigger.json.data.tappedAt)).total_seconds() | abs < 60 }}
+   actions:
+     - action: persistent_notification.create
+       data:
+         title: Knura
+         message: >-
+           {{ trigger.json.data.name | default(trigger.json.data.knot) }} was tapped
+           (tap {{ trigger.json.data.counter }})
+   ```
+
+4. Put in your two values: the webhook id from step 5 (only the part after `living-room=`) and your tag's UID. Keep the quotes around the UID.
+
+5. Press **Save**.
+
+</Steps>
+
+This first automation only shows a notification, so it's a safe test. Once it works, change the `actions:` part to what you want, like [toggling a light](/reference/home-assistant-automations#toggle-a-light). More examples: [Home Assistant automations](/reference/home-assistant-automations).
+
+## 7. Start it
+
+From the settings folder:
 
 ```sh
+cd ~/knura-link/home
 knura-link
 ```
 
@@ -84,15 +205,11 @@ It prints `the dashboard can choose living-room` and `connected to link.app.knur
 
 The `plain http` warning means anyone who can watch your home network's traffic could read the webhook id. Use Home Assistant's https address if it has one. On a home network you trust, it's fine to carry on.
 
-## 6. Choose what a tag does
+## 8. Choose what a tag does, then tap it
 
-Open **Tags**, pick the tag, and under **When it's tapped** switch on **living-room** in the **At home** list. Changes save straight away. Only connectors your home link offers are listed, and the home link checks every choice, so the dashboard can never run something you didn't offer.
+Open **Tags**, pick the tag, and under **When it's tapped** switch on **living-room** in the **At home** list. Changes save straight away. Only connections your home link offers are listed, and the home link checks every choice, so the dashboard can never run something you didn't offer.
 
-To offer only some connectors, or none, add `dashboard.connectors=living-room` (or `none`) to `link.properties` and restart knura-link.
-
-## 7. Tap the tag
-
-Your phone shows **Tap verified**, and knura-link logs the tap and Home Assistant's answer:
+Now tap the tag. Your phone shows **Tap verified**, Home Assistant shows the notification, and knura-link logs the tap and Home Assistant's answer:
 
 ```
 INFO  knura-link: tap 04356B02936980:13 from the hosted account: 1 action(s) chosen on the dashboard started
@@ -101,7 +218,9 @@ INFO  knurgn: tap 04356B02936980:13 knot=04356B02936980 action=living-room: deli
 
 A tap that arrives twice runs once, and a tap that arrives more than 30 seconds late runs nothing.
 
-## 8. Keep it running
+To offer only some connections, or none, add `dashboard.connectors=living-room` (or `none`) to `link.properties` and restart knura-link. More settings: [link.properties](/reference/link-properties).
+
+## 9. Keep it running
 
 Stop the copy you started by hand (Ctrl+C), then save this as `~/.config/systemd/user/knura-link.service`:
 
@@ -111,8 +230,8 @@ Description=Knura home link
 After=network-online.target
 
 [Service]
-WorkingDirectory=%h/knura/home-link
-ExecStart=%h/knura/knura-link-0.5.0-alpha/bin/knura-link
+WorkingDirectory=%h/knura-link/home
+ExecStart=%h/knura-link/current/bin/knura-link
 Restart=on-failure
 RestartSec=30
 
@@ -138,14 +257,30 @@ WantedBy=default.target
 
 </Steps>
 
+## Update knura-link
+
+Download the new zip, then point `current` at it and restart. Your settings in `home` stay as they are:
+
+```sh
+V=0.6.2   # the version you downloaded
+cd ~/knura-link
+unzip -q ~/Downloads/knura-link-$V.zip
+ln -sfn knura-link-$V current
+systemctl --user restart knura-link
+```
+
 ## If something goes wrong
 
 | What you see | What to do |
 | --- | --- |
+| `knura-link: command not found` | The PATH line doesn't point at where you unzipped it. Redo [step 1](#1-install-knura-link) in `~/knura-link`, then open a new terminal. |
+| `link.properties not found` | Pairing didn't finish, or you're in another folder. Run `cd ~/knura-link/home` and `ls`. If `link.properties` isn't there, redo [step 3](#3-pair-the-computer). |
+| `tag rules not found: .../knurgn.properties` | Paired, but step 4 isn't done, or the file is in another folder. It must sit next to `link.properties`. |
+| `no secret for homeassistant living-room`, `has a secret for ..., but there is no ... url`, or `the Home Assistant webhook id for living-room must be 32 to 128 ...` | The line in `knurgn-secrets.properties` is missing, too short, or its name before `=` doesn't match the `url` line. Redo [step 5](#5-make-the-webhook-id). |
+| `expired after 5 attempt(s) (ConnectException)` | knura-link can't reach Home Assistant at that address. Run the `curl` check from [step 4](#4-tell-it-where-home-assistant-is). Most often the port is wrong: try the address without `:8123`. Fix the `url` line and restart knura-link. |
+| `delivered`, but nothing happens in Home Assistant | Home Assistant answers 200 even for an unknown webhook id. Check the id in the automation matches the one in `knurgn-secrets.properties`, and that the UID in the automation is the tag's UID, not its name. |
 | The dashboard shows the home link as **Offline** | Check `journalctl --user -u knura-link`. Is the computer on and online? |
 | `the hosted account refused this home link (HTTP 403)` | It was removed on the dashboard, or the plan changed. Add it again, delete `link.properties` and `link-secrets.properties`, and run `knura-link pair`. |
-| knura-link won't start: the webhook id is too short | Home Assistant webhook ids must be 32 to 128 characters. Make one with `openssl rand -hex 24`. |
-| `delivered`, but nothing happens in Home Assistant | Home Assistant answers 200 even for an unknown webhook id. Check the id in the automation matches the one in `knurgn-secrets.properties`. |
 | **living-room** isn't listed on the tag page | knura-link isn't connected, or `dashboard.connectors` leaves it out. |
 
 ## Next
