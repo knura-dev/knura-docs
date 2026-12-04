@@ -58,7 +58,7 @@ Unzip it in `~/knura-link`, not in `~/Downloads` or inside a copy of the Knura s
 
 ## 2. Get a pairing code
 
-Sign in at [app.knura.io](https://app.knura.io/app#connections) and open **Connections**. Under **Home links**, type a **Name** for the computer (letters, digits, `-` or `_`, like `fedora`) and press **Get a pairing code**. Press **Copy**, and leave the code on screen until step 3 works.
+Sign in at [app.knura.io](https://app.knura.io/app#connections) and open **Connections**. Under **Home links**, press **Add a home link**. Type a **Name** for the computer (letters, digits, `-` or `_`, like `fedora`) and press **Get a pairing code**. Press **Copy** next to the code, and leave the code on screen until step 3 works.
 
 :::caution
 The code is shown only once and holds the home link's login. Don't share it or paste it anywhere else.
@@ -201,7 +201,7 @@ cd ~/knura-link/home
 knura-link
 ```
 
-It prints `the dashboard can choose living-room` and `connected to link.app.knura.io; waiting for taps`. On the dashboard, the home link shows **Connected** and **It offers living-room**.
+It prints `the dashboard can choose living-room` and `connected to link.app.knura.io; waiting for taps`. On the dashboard, under **Connections**, the home link shows **Online**, with **living-room** next to its name.
 
 The `plain http` warning means anyone who can watch your home network's traffic could read the webhook id. Use Home Assistant's https address if it has one. On a home network you trust, it's fine to carry on.
 
