@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knura Status</title>
+<meta name="description" content="Whether Knura tag taps, Knura Cloud and the Knura websites are working right now, and past incidents.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/status.css">
+</head>
+<body>
+<main class="page">
+  <div class="top">
+    <a class="brand" href="https://knura.io"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="none" stroke="#F28C3A" stroke-width="2.5"/><rect x="8" y="8" width="16" height="16" rx="3.5" fill="none" stroke="#F28C3A" stroke-width="2.5"/><rect x="13" y="13" width="6" height="6" rx="1" fill="#E8EDF3"/></svg>Knura <span>Status</span></a>
+    <nav><a class="ghost" href="#history">Incident history</a><a class="prim" href="https://docs.knura.io">Help</a></nav>
+  </div>
+
+  <div class="sum" id="sum"><span class="dot c-unknown"></span><div><h1>Checking…</h1><p>Loading the latest status.</p></div></div>
+  <div class="figs" id="figs"></div>
+  <div id="notice"></div>
+
+  <div class="hd"><h2>Services</h2><span>Last 90 days</span></div>
+  <div class="svgrid" id="svcs"></div>
+
+  <div class="hd" id="history"><h2>Past incidents</h2><span>Times in US Central time</span></div>
+  <div class="panel" id="incs"><p class="empty">Loading…</p></div>
+
+  <noscript><p class="empty">This page needs JavaScript to show the live status.</p></noscript>
+  <div class="foot"><span>status.knura.io</span><span>Checked every 5 minutes from several countries</span><span>Self-hosted Knura checks taps without these services</span><span>Questions: support@knura.io</span></div>
+</main>
+<script src="/status.js"></script>
+</body>
+</html>

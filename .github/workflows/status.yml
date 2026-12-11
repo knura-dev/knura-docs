@@ -1,0 +1,62 @@
+name: Status page
+
+# Tests the status.knura.io updater on every pull request that touches status/. On main it also
+# publishes: the page files (including incidents.json) go to the status bucket, and the updater's
+# code goes to its Lambda function, both in us-west-2. GitHub signs in to AWS with a short-lived
+# token as the role status/deploy/status-site.yaml makes. Publishing is skipped until the
+# repository variables STATUS_ROLE_ARN, STATUS_BUCKET and STATUS_DISTRIBUTION_ID are set.
+on:
+  push:
+    branches: [main]
+    paths: ["status/**", ".github/workflows/status.yml"]
+  pull_request:
+    paths: ["status/**", ".github/workflows/status.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: status-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - run: node --test status/updater/status.test.mjs
+      - name: Check incidents.json is valid JSON
+        run: node -e 'const i = JSON.parse(require("fs").readFileSync("status/site/incidents.json")).incidents; if (!Array.isArray(i)) throw new Error("incidents must be a list")'
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.STATUS_ROLE_ARN != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: status-publish
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.STATUS_ROLE_ARN }}
+          aws-region: us-west-2
+      - name: Upload the page
+        env:
+          BUCKET: ${{ vars.STATUS_BUCKET }}
+        # status.json belongs to the updater: never overwrite or delete it from here.
+        run: aws s3 sync status/site/ "s3://$BUCKET/" --exclude status.json --delete --cache-control "public, max-age=60"
+      - name: Upload the updater's code
+        run: |
+          (cd status/updater && zip -q ../../updater.zip index.mjs status.mjs services.mjs)
+          aws lambda update-function-code --function-name knura-status-updater --zip-file fileb://updater.zip --query LastModified --output text
+      - name: Clear the CloudFront cache
+        env:
+          DISTRIBUTION: ${{ vars.STATUS_DISTRIBUTION_ID }}
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*" --query Invalidation.Id --output text
