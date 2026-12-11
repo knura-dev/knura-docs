@@ -1,0 +1,32 @@
+# status.knura.io, part 1 of 2: the HTTPS certificate.
+#
+# Deploy in the knura-web account in us-east-1: CloudFront only takes certificates from there. This
+# is only used when the page is set up or the certificate renews (ACM renews it by itself); serving
+# the page doesn't depend on us-east-1. Everything else is in status-site.yaml, in us-west-2.
+# See status/README.md.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: status.knura.io certificate (CloudFront needs it in us-east-1)
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: status.knura.io
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+    Description: The knura.io zone in this account
+    Default: Z0482734NY8WQH697WIS
+
+Resources:
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref DomainName
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Ref DomainName
+          HostedZoneId: !Ref HostedZoneId
+
+Outputs:
+  CertificateArn:
+    Description: Give this to status-site.yaml as CertificateArn
+    Value: !Ref Certificate
