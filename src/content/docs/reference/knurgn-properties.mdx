@@ -71,6 +71,11 @@ Download: [knurgn.properties](/examples/knurgn.properties) · [knurgn-secrets.pr
 | `homeassistant.<id>.url` | Home Assistant's address, like `http://192.168.1.112:8123`. knurgN posts to its webhook trigger. |
 | `webhook.<id>.url` | Any address that takes a signed webhook. |
 | `matter.<id>.url` | The knurgN Matter bridge, like `http://127.0.0.1:5541/tap`. |
+| `ntfy.<id>.url` | An ntfy server for [phone alerts](/actions/ntfy), with no topic in it, like `https://ntfy.sh`. |
+| `ntfy.<id>.title` | The alert's title, up to 80 characters. Default `Knura`. |
+| `ntfy.<id>.message` | The alert's text, up to 200 characters, with `{name}`, `{knot}`, `{time}` and `{phone}`. Default `{name} was tapped at {time}`. |
+| `ntfy.<id>.priority` | `min`, `low`, `default`, `high` or `urgent`. Default `default`. |
+| `ntfy.<id>.tags` | Up to 5 ntfy emoji names, separated by commas, like `dog`. |
 | `secrets.file` | The secrets file, next to this one. Default `knurgn-secrets.properties`. |
 
 - **UID** is the tag's 14 hex digits, like `04356B02936980`. Get it with `knurctl info` or from the tag's page on the dashboard.
@@ -89,6 +94,7 @@ Each line is `<connector id>=<secret>`. Every connector needs one, and every lin
 | --- | --- | --- |
 | `homeassistant` | The automation's webhook id: 32 to 128 letters, digits, `_` or `-` | `openssl rand -hex 24` |
 | `webhook`, `matter` | `whsec_` and 24 to 64 random bytes in base64 | `printf 'whsec_%s\n' "$(openssl rand -base64 32)"` |
+| `ntfy` | The topic: 16 to 64 letters, digits, `_` or `-` (shorter with a token). Optionally a second line `<id>.token=tk_...` for a locked topic | `echo "knura-$(openssl rand -hex 10)"` |
 
 Write the file so only you can read it. knurgN refuses to read it if other users can:
 

@@ -131,4 +131,13 @@ A `/metrics` page for Prometheus, on a port of its own. Off unless `metrics.port
 | `metrics.port` | none | Turns the page on, for example `9425`. Must differ from `listen.port`, `admin.listen.port` and `admin.lan.port`. |
 | `metrics.listen.host` | `127.0.0.1` | An IP address on this computer or your home network (or `0.0.0.0` in a container). Never a public one. |
 
+### Security alerts
+
+knurd's own alerts to your phone, through a [phone alert](/actions/ntfy#security-and-health-alerts). Off unless `alerts.connector` is set. The dashboard's **Settings → Security alerts** changes these.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `alerts.connector` | none | The id of an ntfy connector in `knurgn.properties`, like `phone-alerts`. |
+| `alerts.events` | all four | Which events send an alert, separated by commas: `rejected` (a tap failed checking), `replayed` (an old tap link opened again), `restarted` (knurd started), `backup` (the master key has no backup, weekly). `none` for none. |
+
 Paths are relative to the folder `knurd.properties` is in.
