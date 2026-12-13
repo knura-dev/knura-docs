@@ -16,11 +16,11 @@ If the address shows the setup page or nothing at all, update knurd from the [la
 | **Home** | Whether everything works, a chart of genuine taps, and your last tap. Each health check that needs a look has a button that takes you to the fix. |
 | **Tags** | Every tag with its week of taps. A tag's page renames it, changes its icon, switches its actions on and off, and sends a test. |
 | **Taps** | The full history, filtered by result (genuine or stopped), tag and time. Download it as CSV or JSON. |
-| **Actions** | Home Assistant, Matter bridges and webhooks. Add, edit or remove them, and send a test to just one. |
+| **Actions** | Home Assistant, Matter bridges, webhooks and [phone alerts](/actions/ntfy). Add, edit or remove them, and send a test to just one. |
 | **Phones and readers** | Pair a phone with a QR code, remove one, and the `knurctl` commands for a USB reader. |
 | **Keys and backup** | Whether your master key is backed up. Download a backup file or the recovery sheet, and see how to restore. |
 | **Logs** | What knurd has been doing, with a filter and a copy that's safe to paste in a bug report. |
-| **Settings** | Rename this Knura, change the page password, the public address and the log detail, and open the page from other devices. Also lists the access tokens, the settings folder and the light or dark look. |
+| **Settings** | Rename this Knura, change the page password, the public address and the log detail, turn on [security alerts](/actions/ntfy#security-and-health-alerts) to your phone, and open the page from other devices. Also lists the access tokens, the settings folder and the light or dark look. |
 
 On a phone-sized window, **Keys and backup** and **Logs** are under **Settings**.
 
@@ -48,6 +48,7 @@ On a phone-sized window, **Keys and backup** and **Logs** are under **Settings**
 
 - For **Home Assistant**, it's a ready-made automation with a secret webhook id. Paste it in Home Assistant under **Settings → Automations & scenes → Create automation**, then **⋮ → Edit in YAML**. See [Home Assistant](/actions/home-assistant).
 - For a **webhook** or the **Matter bridge**, it's the signing secret. See [Webhooks](/actions/webhooks) and [Matter](/actions/matter).
+- For a **phone alert**, it's the ntfy topic, with a QR code to subscribe in the ntfy app. See [Phone alerts](/actions/ntfy).
 
 Lost it? **Edit** makes a new one. The old one stops working at once.
 
