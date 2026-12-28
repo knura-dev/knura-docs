@@ -1,0 +1,35 @@
+---
+title: Supported versions
+description: Which Knura versions get fixes, which get security fixes only, and which have reached end of life.
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+This page shows which Knura releases still get fixes. It covers knurd, knurctl, knura-link, the Android app and the `io.knura:knura-core` library, which all share one version number.
+
+## Support chart
+
+| Version | Released | Status | Security fixes until | Notes |
+| --- | --- | --- | --- | --- |
+| 1.0 | 22 Feb 2027 (planned) | <Badge text="Planned" variant="note" /> | At least 22 Feb 2028 | First stable release |
+| 0.9.0 | 28 Dec 2026 | <Badge text="Supported" variant="success" /> | 90 days after 1.0 ships | First release on Maven Central |
+| 0.8.0 | 13 Dec 2026 | <Badge text="Security fixes only" variant="caution" /> | 28 Mar 2027 | Phone alerts with ntfy |
+| 0.7.0 and older | 4 Dec 2026 and earlier | <Badge text="End of life" variant="danger" /> | No longer supported | Please upgrade to 0.9.0 |
+
+Every version needs Java 21 or newer. The Android app needs Android 11 or newer.
+
+## What each status means
+
+- **Supported** gets every fix: bugs, security problems and new features.
+- **Security fixes only** gets fixes for security problems, and nothing else.
+- **End of life** gets no fixes at all. Upgrade to a supported version.
+
+## The rules
+
+**Until 1.0:** the newest release gets every fix. The release before it gets security fixes for 90 days after its replacement ships. Anything older is end of life.
+
+**From 1.0:** Knura 1.x gets security fixes for at least 12 months after 1.0 ships. Fixes go into the newest 1.x release, and 1.x releases never make breaking changes, so moving to the newest one is always safe. Breaking changes wait for 2.0.
+
+<Aside>
+Found a security problem? Please report it privately through the **Security** tab on [GitHub](https://github.com/knura-dev/knura/security), not in a public issue.
+</Aside>

@@ -160,3 +160,10 @@ h1#_top {
 		width: calc(100% - var(--sl-sidebar-width));
 	}
 }
+
+/* Status badges in tables (supported versions chart) */
+.sl-markdown-content td .sl-badge {
+	white-space: nowrap;
+	font-family: var(--sl-font);
+	font-weight: 600;
+}
