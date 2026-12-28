@@ -47,6 +47,7 @@ export default defineConfig({
 						'reference/helm-values',
 						'reference/home-assistant-automations',
 						'reference/knura-core',
+						'reference/supported-versions',
 					],
 				},
 			],
