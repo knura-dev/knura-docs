@@ -1,0 +1,76 @@
+---
+title: knura-core library
+description: Check NTAG 424 DNA taps in your own Java code with io.knura:knura-core from Maven Central.
+---
+
+knura-core is the part of Knura that checks NTAG 424 DNA taps. It's on Maven Central as `io.knura:knura-core`, so you can use it in your own Java 21+ project without running knurd. It has no dependencies, and it's Apache-2.0 licensed like the rest of Knura.
+
+## Add it to your project
+
+```kotlin
+// build.gradle.kts
+dependencies { implementation("io.knura:knura-core:0.9.0") }
+```
+
+```xml
+<!-- pom.xml -->
+<dependency>
+  <groupId>io.knura</groupId>
+  <artifactId>knura-core</artifactId>
+  <version>0.9.0</version>
+</dependency>
+```
+
+## Check a tap
+
+A Knura tap link carries the encrypted tag data (PICC data) and a CMAC. `SdmVerifier.verifyEncrypted` decrypts the data and checks the CMAC. You get back the tag's UID and read counter, or an `SdmVerificationException`.
+
+This example uses NXP's published AN12196 test tap, made with all-zero keys:
+
+```java
+import io.knura.core.sdm.SdmVerifier;
+import io.knura.core.sdm.VerifiedTap;
+import java.util.HexFormat;
+
+HexFormat hex = HexFormat.of();
+VerifiedTap tap = SdmVerifier.verifyEncrypted(
+        hex.parseHex("EF963FF7828658A599F3041510671E88"), // PICC data from the tap link
+        new byte[0],                                      // bytes the CMAC covers (often none)
+        hex.parseHex("94EED9EE65337086"),                 // CMAC from the tap link
+        new byte[16],                                     // SDMMetaReadKey
+        new byte[16]);                                    // SDMFileReadKey
+System.out.println(tap.uidHex() + " " + tap.readCounter()); // 04DE5F1EACC040 61
+```
+
+## Tags set up by Knura
+
+Tags set up by knurctl, the setup page or the app don't share one key. Every tag's keys are worked out from your master key and the tag's UID. Decrypt first to learn the UID, then check the CMAC with that tag's own key:
+
+```java
+import io.knura.core.keys.TagKeyDerivation;
+
+byte[] meta = TagKeyDerivation.fleetKey(masterKey, TagKeyDerivation.SDM_META_READ_KEY);
+VerifiedTap unchecked = SdmVerifier.decryptPiccData(picc, meta);
+byte[] fileKey = TagKeyDerivation.tagKey(
+        masterKey, unchecked.uid(), TagKeyDerivation.SDM_FILE_READ_KEY);
+VerifiedTap tap = SdmVerifier.verifyPlain(
+        unchecked.uid(), unchecked.readCounter(), new byte[0], cmac, fileKey);
+```
+
+The UID and counter are only trustworthy after `verifyPlain` passes.
+
+:::caution[Stop replays yourself]
+knura-core proves a tap came from a genuine tag. It doesn't remember taps. Save the highest read counter you've seen for each UID, and reject any tap whose counter isn't higher. Otherwise a copied link works again. knurd does this for you.
+:::
+
+## What else is in it
+
+| Class | What it does |
+| --- | --- |
+| `SdmVerifier` | Checks taps, encrypted or with the UID and counter in plain text |
+| `TagKeyDerivation` | Works out each tag's keys from a master key (NXP AN10922) |
+| `Ntag424` | Talks to a tag over any reader: authenticate, change keys, change file settings |
+| `TagProvisioner` | Sets a tag up for Knura, or resets it |
+| `TapUrlLayout` | Builds the tap link and its SDM settings |
+
+The API can still change between 0.x versions. See the [knura-core source](https://github.com/knura-dev/knura/tree/main/knura-core) and the [Javadoc on javadoc.io](https://javadoc.io/doc/io.knura/knura-core).

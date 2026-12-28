@@ -46,6 +46,7 @@ export default defineConfig({
 						'reference/knurgn-matter-properties',
 						'reference/helm-values',
 						'reference/home-assistant-automations',
+						'reference/knura-core',
 					],
 				},
 			],
