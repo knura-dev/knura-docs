@@ -3,7 +3,7 @@ title: Supported versions
 description: Which Knura versions get fixes, which get security fixes only, and which have reached end of life.
 ---
 
-import { Badge, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 
 This page shows which Knura releases still get fixes. It covers knurd, knurctl, knura-link, the Android app and the `io.knura:knura-core` library, which all share one version number.
 
@@ -11,10 +11,10 @@ This page shows which Knura releases still get fixes. It covers knurd, knurctl, 
 
 | Version | Released | Status | Security fixes until | Notes |
 | --- | --- | --- | --- | --- |
-| 1.0 | 22 Feb 2027 (planned) | <Badge text="Planned" variant="note" /> | At least 22 Feb 2028 | First stable release |
-| 0.9.0 | 28 Dec 2026 | <Badge text="Supported" variant="success" /> | 90 days after 1.0 ships | First release on Maven Central |
-| 0.8.0 | 13 Dec 2026 | <Badge text="Security fixes only" variant="caution" /> | 28 Mar 2027 | Phone alerts with ntfy |
-| 0.7.0 and older | 4 Dec 2026 and earlier | <Badge text="End of life" variant="danger" /> | No longer supported | Please upgrade to 0.9.0 |
+| 1.0 | 22 Feb 2027 (planned) | <span class="kn-status">Planned</span> | At least 22 Feb 2028 | First stable release |
+| 0.9.0 | 28 Dec 2026 | <span class="kn-status kn-status--on">Supported</span> | 90 days after 1.0 ships | First release on Maven Central |
+| 0.8.0 | 13 Dec 2026 | <span class="kn-status kn-status--security">Security fixes only</span> | 28 Mar 2027 | Phone alerts with ntfy |
+| 0.7.0 and older | 4 Dec 2026 and earlier | <span class="kn-status kn-status--off">End of life</span> | No longer supported | Please upgrade to 0.9.0 |
 
 Every version needs Java 21 or newer. The Android app needs Android 11 or newer.
 

@@ -161,9 +161,28 @@ h1#_top {
 	}
 }
 
-/* Status badges in tables (supported versions chart) */
-.sl-markdown-content td .sl-badge {
+/* Support status pills (supported versions chart): brand orange plus neutrals */
+.kn-status {
+	display: inline-block;
 	white-space: nowrap;
-	font-family: var(--sl-font);
+	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	border: 1px solid var(--sl-color-gray-4);
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-xs);
 	font-weight: 600;
+	line-height: 1.6;
+}
+.kn-status--on {
+	background: var(--sl-color-accent);
+	border-color: var(--sl-color-accent);
+	color: var(--sl-color-black);
+}
+.kn-status--security {
+	border-color: var(--sl-color-accent);
+	color: var(--sl-color-accent-high);
+}
+.kn-status--off {
+	border-style: dashed;
+	color: var(--sl-color-gray-3);
 }
